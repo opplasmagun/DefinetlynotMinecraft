@@ -3,8 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 
-// Set ADMIN_CODE as an environment variable on Render. Never put it in the game file.
-const CODE = process.env.ADMIN_CODE || 'change-me';
+// Set ADMIN_CODE on Render. For several codes, separate them with commas: 482913,771204
+// Never put codes in the game file.
+const CODES = (process.env.ADMIN_CODE || 'change-me').split(',').map(c => c.trim()).filter(Boolean);
 const GAME = fs.readFileSync(path.join(__dirname, 'index.html'));
 const players = new Map(); // socket -> { name, since, seen }
 
@@ -41,7 +42,7 @@ document.getElementById('code').onkeydown=e=>{if(e.key==='Enter')document.getEle
 const srv = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/api/online') {
-    if (req.headers['x-admin-code'] !== CODE) { res.writeHead(401); return res.end('no'); }
+    if (!CODES.includes(String(req.headers['x-admin-code'] || '').trim())) { res.writeHead(401); return res.end('no'); }
     const now = Date.now();
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify([...players.values()].map(p => ({ name: p.name, secs: Math.floor((now - p.since) / 1000) }))));
