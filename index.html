@@ -73,7 +73,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="btn" id="bInv" data-a="inv">Bag</div><div class="btn hid" id="bAdm" data-a="adm">Admin</div><div class="btn" id="bChat" data-a="chat">Chat</div><div class="btn" id="bFs" data-a="fs">⛶</div><div id="cb1"></div><div id="cb2"></div><div id="ccap"></div>
 <div class="btn" id="bAtk" data-a="atk">Attack</div><div class="btn hid" id="bAlt" data-a="alt">Place</div>
 <div id="bar"></div>
-<div class="ov" id="inv"><div><div style="margin-bottom:10px;font-weight:600">Bag — tap an item, or drag it onto a hotbar slot<br><span style="font-weight:400;opacity:.8;font-size:13px">Hold an item for a moment, then drag</span></div><div id="craft" style="width:min(92vw,520px);margin:0 auto 10px;padding:8px;background:rgba(30,34,42,.92);border:2px solid var(--line);border-radius:8px"></div><div id="grid"></div><div style="margin-top:10px;opacity:.8;font-size:13px">Tap outside to close</div></div></div>
+<div class="ov" id="inv"><div><div style="margin-bottom:10px;font-weight:600">Bag — tap to equip, or drag to hotbar / outside to drop<br><span style="font-weight:400;opacity:.8;font-size:13px">Hold &amp; drag outside bag (or right-click / Q) to drop</span></div><div id="craft" style="width:min(92vw,520px);margin:0 auto 10px;padding:8px;background:rgba(30,34,42,.92);border:2px solid var(--line);border-radius:8px"></div><div id="grid"></div><div style="margin-top:10px;opacity:.8;font-size:13px">Tap outside to close</div></div></div>
 <div class="ov" id="adm"><div id="admbox"></div></div>
 <div class="ov" id="menu"><div><h1>DefinetlynotMinecraft</h1><p id="sub">A Minecraft-inspired infinite voxel world</p><input id="pname" maxlength="24" placeholder="Your name" autocomplete="off" style="display:block;margin:0 auto 6px;padding:10px;font:600 16px system-ui;text-align:center;border-radius:6px;border:2px solid #2b4a1f;width:min(70vw,240px)"><div style="font-size:11px;margin-bottom:14px;text-shadow:0 1px 3px #000">The site owner can see your name while you play.</div><input id="ppass" maxlength="4" inputmode="numeric" placeholder="4-digit passcode (optional)" autocomplete="off" style="display:block;margin:0 auto 8px;padding:8px;font:600 14px system-ui;text-align:center;border-radius:6px;border:2px solid #2b4a1f;width:min(70vw,240px)"><div style="margin-bottom:10px"><button class="mb" id="loginBtn" style="display:inline-block;width:auto;padding:8px 14px;margin:2px">Log In</button><button class="mb" id="signupBtn" style="display:inline-block;width:auto;padding:8px 14px;margin:2px">Create Account</button></div><button id="play">▶ PLAY</button><div id="modes" style="display:none"><div id="modeQ">Choose your controls</div><button class="mb" id="mMob">📱 MOBILE</button><button class="mb" id="mPc">🖥 COMPUTER</button></div><div id="help"></div><button id="chg">Switch controls</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -221,9 +221,50 @@ const MT={zombie:{hp:20,sp:2.3,h:1.95,r:.3,hos:1,dmg:3,lt:.35,w:[60,24,10,4,1.5,
  [.12,.08,.05,-.12,1.9,.26,0xffee00],[.12,.08,.05,.12,1.9,.26,0xffee00],[.6,.05,.4,-.6,1.65,-.3,0x3a0808],[.6,.05,.4,.6,1.65,-.3,0x3a0808],[.08,.08,.6,0,.9,-.45,0xb02020]]}};
 const mx=(c,t,a)=>{const f=s=>Math.round((c>>s&255)*(1-a)+(t>>s&255)*a);return f(16)<<16|f(8)<<8|f(0)};
 const tint=(s,t,a,o)=>({...MT[s],...o,parts:MT[s].parts.map(p=>{const q=p.slice();q[6]=mx(q[6],t,a);return q})});
-Object.assign(MT,{camel:tint('pig',0xd8b878,.7,{}),husk:tint('zombie',0xd8c070,.6,{}),blaster:tint('creeper',0xe0c040,.6,{}),goat:tint('pig',0xeef2f4,.75,{}),frost:tint('zombie',0xaee4ff,.65,{hp:24}),icer:tint('creeper',0xaee4ff,.65,{}),boar:tint('pig',0x6a4a2a,.65,{hp:14}),swamper:tint('zombie',0x2a5a2a,.55,{}),toxic:tint('creeper',0x9a40d0,.55,{})});
-const BM=[['pig','zombie','creeper'],['camel','husk','blaster'],['goat','frost','icer'],['boar','swamper','toxic']];
-const pk=(x,z,r)=>{const p=BM[bio(Math.floor(x),Math.floor(z))];return wasNight?(r<.5?p[1]:r<.8?p[2]:p[0]):(r<.5?p[0]:r<.85?p[1]:p[2])};
+Object.assign(MT,{
+ camel:tint('pig',0xd8b878,.7,{}),husk:tint('zombie',0xd8c070,.6,{}),blaster:tint('creeper',0xe0c040,.6,{}),
+ goat:tint('pig',0xeef2f4,.75,{}),frost:tint('zombie',0xaee4ff,.65,{hp:24}),icer:tint('creeper',0xaee4ff,.65,{}),
+ boar:tint('pig',0x6a4a2a,.65,{hp:14}),swamper:tint('zombie',0x2a5a2a,.55,{}),toxic:tint('creeper',0x9a40d0,.55,{}),
+ // Plains (10 total: pig, cow, sheep, chicken, horse, zombie, creeper, skeleton, spider, gold_golem)
+ cow:tint('pig',0x4a3525,.65,{hp:14}),sheep:tint('pig',0xf4f4f0,.85,{hp:10}),chicken:tint('pig',0xfff8e7,.9,{hp:6,sp:1.6,h:.8}),horse:tint('pig',0x8b5a2b,.75,{hp:18,sp:2.2,h:1.5}),
+ skeleton:tint('zombie',0xd8d8d0,.8,{hp:18,sp:2.6,dmg:4}),spider:tint('creeper',0x2a2226,.85,{hp:16,sp:3.0,hos:1,boom:0,dmg:3,lt:.3,w:[60,24,10,4,1.5,.5]}),
+ gold_golem:tint('demon',0xf2c230,.85,{hp:60,sp:1.8,dmg:8,lt:.9,w:[0,10,30,30,20,10]}),
+ // Desert (10 total: camel, lizard, beetle, meerkat, husk, blaster, mummy, scorpion, sand_wraith, pharaoh)
+ lizard:tint('pig',0xc2a868,.75,{hp:8,sp:2.0}),beetle:tint('pig',0x5c4020,.8,{hp:10}),meerkat:tint('pig',0xd9b382,.65,{hp:8,sp:1.9}),
+ mummy:tint('zombie',0xc8b478,.75,{hp:24,dmg:4}),scorpion:tint('creeper',0x7a4a1e,.8,{hp:16,sp:2.8,hos:1,boom:0,dmg:4,lt:.3,w:[60,24,10,4,1.5,.5]}),
+ sand_wraith:tint('zombie',0xf0d890,.8,{hp:22,sp:3.1,dmg:5}),pharaoh:tint('demon',0xe0b93a,.75,{hp:55,sp:2.2,dmg:8,lt:.9,w:[0,10,30,30,20,10]}),
+ // Tundra (10 total: goat, penguin, seal, arctic_fox, frost, icer, stray, polar_bear, ice_wraith, yeti)
+ penguin:tint('pig',0x1c222e,.8,{hp:8}),seal:tint('pig',0x8a9aa8,.75,{hp:12}),arctic_fox:tint('pig',0xffffff,.92,{hp:10,sp:2.2}),
+ stray:tint('zombie',0x88c4e8,.75,{hp:20,dmg:4}),polar_bear:tint('pig',0xf8fcff,.9,{hp:32,sp:2.4,pas:0,hos:1,dmg:6,lt:.4,w:[40,30,18,8,3,1]}),
+ ice_wraith:tint('zombie',0xc8f0ff,.85,{hp:22,sp:3.2,dmg:5}),yeti:tint('demon',0xdcf4ff,.8,{hp:65,sp:2.3,dmg:9,lt:.9,w:[0,10,30,30,20,10]}),
+ // Jungle (10 total: boar, monkey, parrot, frog, swamper, toxic, panther, viper, shaman, jungle_titan)
+ monkey:tint('pig',0x7a4e28,.75,{hp:10,sp:2.1}),parrot:tint('pig',0x28b446,.8,{hp:6,sp:2.2}),frog:tint('pig',0x48c838,.85,{hp:6}),
+ panther:tint('creeper',0x181820,.9,{hp:20,sp:3.4,hos:1,boom:0,dmg:5,lt:.35,w:[50,25,15,6,3,1]}),viper:tint('creeper',0x3a9a28,.8,{hp:14,sp:2.9,hos:1,boom:0,dmg:4,lt:.3,w:[60,24,10,4,1.5,.5]}),
+ shaman:tint('zombie',0x4a7a3a,.7,{hp:24,dmg:5}),jungle_titan:tint('demon',0x2a6a2a,.8,{hp:65,sp:2.1,dmg:9,lt:.9,w:[0,10,30,30,20,10]}),
+ // Hell mobs & Firen the Demon King
+ fury:tint('demon',0xff4a10,.65,{hp:28,sp:3.8,dmg:6,h:2.1,lt:.7,w:[10,20,25,22,15,8]}),
+ jailer:tint('demon',0x282438,.75,{hp:48,sp:2.2,dmg:8,h:2.5,lt:.75,w:[5,15,25,25,18,12]}),
+ firen:{hp:180,sp:3.2,h:3.2,r:.55,hos:1,dmg:14,lt:1,w:[0,0,0,5,35,60],parts:[
+  [.38,1.05,.38,-.24,.52,0,0x4a0404,1],[.38,1.05,.38,.24,.52,0,0x4a0404,-1],
+  [.95,1.1,.55,0,1.6,0,0x900c0c],[.7,.55,.08,0,1.7,.3,0xff6a00],
+  [.3,1.05,.3,-.68,1.6,0,0xb81414,2],[.3,1.05,.3,.68,1.6,0,0xb81414,2],
+  [.68,.68,.68,0,2.5,0,0xd41818],
+  [.14,.6,.14,-.26,3.05,0,0xffcc00],[.14,.6,.14,.26,3.05,0,0xffcc00],[.16,.35,.16,0,2.98,0,0xff8800],
+  [.16,.1,.06,-.16,2.56,.35,0xffee00],[.16,.1,.06,.16,2.56,.35,0xffee00],
+  [.9,.08,.55,-.8,2.2,-.4,0x2a0202],[.9,.08,.55,.8,2.2,-.4,0x2a0202],
+  [.12,.12,.85,0,1.2,-.6,0x900c0c]
+ ]}
+});
+const BM=[
+ ['pig','cow','sheep','chicken','horse','zombie','creeper','skeleton','spider','gold_golem'],
+ ['camel','lizard','beetle','meerkat','husk','blaster','mummy','scorpion','sand_wraith','pharaoh'],
+ ['goat','penguin','seal','arctic_fox','frost','icer','stray','polar_bear','ice_wraith','yeti'],
+ ['boar','monkey','parrot','frog','swamper','toxic','panther','viper','shaman','jungle_titan']
+];
+const pk=(x,z,r)=>{const p=BM[bio(Math.floor(x),Math.floor(z))],u=Math.random();
+ if(u<.03)return p[9]; // 3% rare biome mini-boss
+ const pool=wasNight?p.slice(5,9):p.slice(0,5);
+ return pool[Math.floor(Math.random()*pool.length)]};
 const mobs=[],drops=[],tracers=[],mc={},mm=c=>mc[c]||(mc[c]=new THREE.MeshBasicMaterial({color:c}));
 function addMob(type,x,y,z){const T0=MT[type],g=new THREE.Group(),limbs=[];
  for(const q of T0.parts){const m=new THREE.Mesh(new THREE.BoxGeometry(q[0],q[1],q[2]),mm(q[6]));
@@ -377,9 +418,10 @@ let dragIt=null,dragSrc=null,dragOn=false,dT=null,dflag=false,dsx=0,dsy=0;
 const mvG=(x,y)=>{const g=$('ghost');g.style.left=x+'px';g.style.top=y+'px'};
 function slotEl(it,src,label){const d=document.createElement('div');d.className='slot';d.innerHTML=ico(it)+(label?'<b>'+label+'</b>':'');d.title=nm(it);
  d.onclick=e=>{e.stopPropagation();if(dflag){dflag=false;return}if(craftMode&&src==='bag'){toCraft(it,'bag');return}toHot(it,sel,src)};
+ d.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(src==='bag'){const idx=bag.indexOf(it);if(idx>=0)bag.splice(idx,1);dropItem(P.x,P.y+1,P.z,it);fillBag();toast('Dropped '+nm(it))}};
  d.addEventListener('touchstart',e=>{const t=e.touches[0];dsx=t.clientX;dsy=t.clientY;dT=setTimeout(()=>{dragOn=true;dragIt=it;dragSrc=src;const g=$('ghost');g.innerHTML=ico(it);g.style.display='grid';mvG(dsx,dsy)},180)},{passive:true});
  d.addEventListener('touchmove',e=>{const t=e.touches[0];if(dragOn){e.preventDefault();mvG(t.clientX,t.clientY)}else if(Math.hypot(t.clientX-dsx,t.clientY-dsy)>10)clearTimeout(dT)},{passive:false});
- const end=e=>{clearTimeout(dT);if(!dragOn)return;dragOn=false;$('ghost').style.display='none';const t=e.changedTouches[0],el=document.elementFromPoint(t.clientX,t.clientY),s=el&&el.closest&&el.closest('.slot[data-i]');if(s)toHot(dragIt,+s.dataset.i,dragSrc);dflag=true;setTimeout(()=>dflag=false,60)};
+ const end=e=>{clearTimeout(dT);if(!dragOn)return;dragOn=false;$('ghost').style.display='none';const t=e.changedTouches[0],el=document.elementFromPoint(t.clientX,t.clientY),s=el&&el.closest&&el.closest('.slot[data-i]');if(s)toHot(dragIt,+s.dataset.i,dragSrc);else if(dragSrc==='bag'){const idx=bag.indexOf(dragIt);if(idx>=0){bag.splice(idx,1);dropItem(P.x,P.y+1,P.z,dragIt);fillBag();toast('Dropped '+nm(dragIt))}}dragIt=null;dragSrc=null;dflag=true;setTimeout(()=>dflag=false,60)};
  d.addEventListener('touchend',end);d.addEventListener('touchcancel',end);return d}
 function fillBag(){const g=$('grid');g.innerHTML='';if(!bag.length)g.innerHTML='<div style="grid-column:1/-1;opacity:.7;padding:14px">Empty — loot from mobs and chests lands here when your hotbar is full</div>';bag.forEach(it=>g.appendChild(slotEl(it,'bag')));renderCraft()}
 const sigOf=it=>it.b?'b'+it.b:it.am?'am':it.food?'food':'t'+it.k+'r'+it.r;
@@ -538,7 +580,7 @@ function sim(dt){
  if(nk)nukeStep(dt);
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;const p=f.t/f.dur;if(p>=1){for(const o of f.objs)sc.remove(o);fx.splice(i,1)}else f.upd(p)}
  spT-=dt;if(spT<=0){const isDay=!hell&&!wasNight;spT=isDay?4.5:1.6;if(!heav&&mobs.length<(hell?16:wasNight?18:3)){const a=Math.random()*6.28,d=18+Math.random()*12,x=Math.floor(P.x+Math.sin(a)*d),z=Math.floor(P.z+Math.cos(a)*d),y=topY(x,z);
-  if(get(x,y+1,z)===0){const r=Math.random();addMob(hell?(r<.7?'demon':'zombie'):pk(x,z,r),x+.5,y+1,z+.5)}}}
+  if(get(x,y+1,z)===0){let mt;if(hell){if(Math.random()<.01){mt='firen';toast('🔥 FIREN THE DEMON KING HAS SPAWNED!')}else{const hm=['demon','fury','jailer'];mt=hm[Math.floor(Math.random()*hm.length)]}}else mt=pk(x,z,Math.random());addMob(mt,x+.5,y+1,z+.5)}}}
  for(let i=mobs.length-1;i>=0;i--){const m=mobs[i],T0=MT[m.type],dx=P.x-m.x,dz=P.z-m.z,dist=Math.hypot(dx,dz)||.01;if(dist>60||m.y<-10){kill(m,false);continue}
   let wx=0,wz=0;if(T0.hos&&dist<28){wx=dx/dist;wz=dz/dist}else{m.t-=dt;if(m.t<0){m.t=2+Math.random()*3;const a=Math.random()*6.28,s=Math.random()<.3?0:1;m.dx=Math.sin(a)*s;m.dz=Math.cos(a)*s}wx=m.dx;wz=m.dz}
   if(T0.boom){if(dist<2.6){m.fuse+=dt;wx=wz=0;if(m.fuse>1.2){boom(m.x,m.y+1,m.z,3);kill(m,false);continue}}else m.fuse=0}
