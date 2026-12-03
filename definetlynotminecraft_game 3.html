@@ -1,0 +1,47 @@
+<!-- ... existing code ... -->
+function flood(){runDisaster({kind:'flood',cx:Math.floor(P.x),cz:Math.floor(P.z)},true)}
+function floodAt(cx,cz){fld={lv:SEA,t:0,cx,cz,max:SEA+5}}
+function hellCol(x,z){for(let y=1;y<H;y++){const b=get(x,y,z);if(!b)continue;const nb=hm(b,x,y,z);if(nb!==b)raw(x,y,z,nb)}}
+function finHell(px,pz){const R2=30;for(let dx=-R2;dx<=R2;dx++)for(let dz=-R2;dz<=R2;dz++)if(dx*dx+dz*dz<=R2*R2){const x=px+dx,z=pz+dz,y=topY(x,z);if(y>SEA&&get(x,y,z)===17&&hs(x*1.9,z*2.3)<.06)raw(x,y,z,16)}
+ for(let i=0;i<6;i++){const a=Math.random()*6.28,d=8+Math.random()*16,x=Math.floor(px+Math.sin(a)*d),z=Math.floor(pz+Math.cos(a)*d);addMob(['demon','fury','jailer'][i%3],x+.5,topY(x,z)+1,z+.5)}}
+function heavCol(x,z){for(let y=1;y<H;y++){const b=get(x,y,z);if(!b)continue;const nb=hv(b);if(nb!==b)raw(x,y,z,nb)}const ty=Math.max(topY(x,z),SEA);raw(x,ty,z,((x+z)&1)?21:20)}
+function finHeav(px,pz){killRb();rb=new THREE.Group();[0xff3030,0xff9a30,0xffe030,0x40d040,0x30a0ff,0x4040e0,0x9040d0].forEach((c,i)=>{rb.add(new THREE.Mesh(new THREE.TorusGeometry(40-i*1.4,.75,8,56,Math.PI),new THREE.MeshBasicMaterial({color:c,fog:false,transparent:true,opacity:.85,side:THREE.DoubleSide})))});
+ rb.position.set(px,SEA+2,pz-48);sc.add(rb);fl('#fff6c0')}
+
+const cm=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}),
+bxm=(g,w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm(c));m.position.set(x,y,z);g.add(m);return m};
+// ... existing code ...
+const dirv=()=>new THREE.Vector3(0,0,-1).applyEuler(cam.rotation);
+// ... existing code ...
+const F=[[1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],.82],[-1,0,0,[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],.82],[0,1,0,[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],1],[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],.55],[0,0,1,[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],.9],[-1,0,0,[[0,0,0],[0,1,0],[0,1,1],[0,0,1]],.9]];
+F[5]=[0,0,-1,[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],.9];
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x8ecbff);sc.fog=new THREE.Fog(0x8ecbff,20,58);
+const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);cam.rotation.order='YXZ';
+const rd=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.setSize(innerWidth,innerHeight);document.body.prepend(rd.domElement);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();rd.setSize(innerWidth,innerHeight)});
+const mat=new THREE.MeshBasicMaterial({vertexColors:true}),tc=new THREE.Color(),tmp=new THREE.Color();
+const hl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006,1.006,1.006)),new THREE.LineBasicMaterial({color:0x000000}));hl.visible=false;sc.add(hl);
+const skyG=new THREE.Group();sc.add(skyG);
+const chests=new Map();
+function addChest(x,y,z){const k=x+','+y+','+z;if(chests.has(k))return;const g=new THREE.Group(),bx=(w,h,d,px,py,pz,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:c}));m.position.set(px,py,pz);g.add(m)};
+ bx(.88,.56,.88,0,.28,0,0x9a6428);bx(.9,.24,.9,0,.68,0,0xb87a34);bx(.92,.06,.92,0,.56,0,0x3a2410);bx(.16,.22,.1,0,.56,.46,0xffe27a);
+ g.position.set(x+.5,y,z+.5);sc.add(g);chests.set(k,g)}
+function delChest(x,y,z){const k=x+','+y+','+z,g=chests.get(k);if(g){sc.remove(g);chests.delete(k)}}
+function chestGlow(){for(const g of chests.values())g.children[3].material.color.setHSL(.13,1,.62+.15*Math.sin(T*4))}
+function raw(x,y,z,v){if(y<0){deepSet(x,y,z,v);return}if(y>=H)return;const cx=x>>4,cz=z>>4,lx=x&15,lz=z&15,d=ch(cx,cz),i=(y*16+lz)*16+lx,o=d[i];if(o===v)return;if(logging)evLog.push(x,y,z,o);d[i]=v;if(o===22)delChest(x,y,z);if(v===22)addChest(x,y,z);mk(x,z);if(!lx)mk(x-1,z);if(lx===15)mk(x+1,z);if(!lz)mk(x,z-1);if(lz===15)mk(x,z+1)}
+function setB(x,y,z,v){raw(x,y,z,v);if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'block',x,y,z,v}))}
+function applyRemoteBlock(x,y,z,v){raw(x,y,z,v)}
+function drop(k){const m=meshes.get(k);if(m){sc.remove(m);m.geometry.dispose();meshes.delete(k)}}
+function build(k){dirty.delete(k);drop(k);const cx=Math.floor(k/65536)-32768,cz=(k&65535)-32768,d=ch(cx,cz),p=[],c=[],ind=[];let n=0;
+ for(let y=0;y<H;y++)for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const b=d[(y*16+lz)*16+lx];if(!b||b===22)continue;const wx=cx*16+lx,wz=cz*16+lz;
+  for(let f=0;f<6;f++){const F0=F[f],nb=get(wx+F0[0],y+F0[1],wz+F0[2]);if(nb&&nb!==22&&(nb===b||!lq(nb)))continue;
+   if(b===15)tc.setHSL((wx*.07+y*.09+wz*.05)%1,1,.6);else tc.setHex(B[b][f===2?0:f===3?2:1]);
+   const s=(b===16||b===15||b===19)?1:F0[4];for(const v of F0[3]){p.push(wx+v[0],y+v[1],wz+v[2]);c.push(tc.r*s,tc.g*s,tc.b*s)}ind.push(n,n+1,n+2,n,n+2,n+3);n+=4}}
+ built.add(k);if(!ind.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ind);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;sc.add(m);meshes.set(k,m)}
+let R=4,order=[];
+function stream(){const cx=Math.floor(P.x)>>4,cz=Math.floor(P.z)>>4,keep=new Set();order=[];
+ for(let dx=-R;dx<=R;dx++)for(let dz=-R;dz<=R;dz++)if(dx*dx+dz*dz<=R*R+1){const k=Kc(cx+dx,cz+dz);keep.add(k);order.push([dx*dx+dz*dz,cx+dx,cz+dz,k])}
+ order.sort((a,b)=>a[0]-b[0]);for(const q of order)if(!built.has(q[3]))dirty.add(q[3]);
+ for(const k of built)if(!keep.has(k)){drop(k);built.delete(k);dirty.delete(k)}}
+function flush(lim){if(deepDirty){deepDirty=false;buildDeep()}let n=0;for(const q of order)if(dirty.has(q[3])){build(q[3]);if(++n>=lim)return}for(const k of dirty){build(k);if(++n>=lim)return}}
+// ... existing code ...
